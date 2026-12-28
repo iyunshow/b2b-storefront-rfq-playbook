@@ -1,0 +1,17 @@
+{
+  "site_label": "Example Export Machinery Manufacturer (Synthetic)",
+  "checks": {
+    "legal_entity_domain_email": true,
+    "real_factory_metrology_proof": false,
+    "exact_grades_tolerances": true,
+    "downloadable_datasheets": false,
+    "concise_rfq_form_max6": true,
+    "cross_timezone_clarification": false,
+    "mobile_390px_clean": true,
+    "fast_load_zero_broken_media": true,
+    "verified_certifications_visible": true,
+    "clear_moq_scope_boundaries": false,
+    "unique_titles_canonical_sitemap": true,
+    "spf_dkim_dmarc_deliverability": false
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "contact_person": "Alex Weber, Sourcing Manager, buyer@example-industrial.de",
+  "buyer_company": "Nordic Valve GmbH (Synthetic) — Germany",
+  "product_model": "DN50 Forged Flange Valve Body, Rev C",
+  "application_medium": "Marine cooling circuit, 16 bar, seawater",
+  "material_grade": "EN 1.4404 / AISI 316L Stainless Steel",
+  "drawings_tolerances": "",
+  "surface_heat_treatment": "Passivated per ASTM A967, Ra 1.6 um",
+  "testing_inspection": "EN 10204 3.1 MTC + 100% hydrostatic pressure test",
+  "compliance_standards": "PED 2014/68/EU + EU CBAM actual installation emissions",
+  "order_annual_volume": "300 pcs pilot / 3,600 pcs annual estimate",
+  "target_delivery_window": "urgent",
+  "incoterms_destination": "FOB",
+  "packaging_labeling": "ISPM-15 plywood crate with VCI wrap",
+  "commercial_boundaries": "Human sales/engineering sign-off required"
+}

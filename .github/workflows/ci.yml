@@ -1,0 +1,26 @@
+name: Storefront & RFQ CLI CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run unit tests & 4-language parity checks
+        run: python3 -m unittest discover -s tests -v
+      - name: Smoke-test offline CLIs across all 4 languages
+        run: |
+          python3 tools/storefront_scorer.py --input examples/sample_storefront_audit.json --lang en --format markdown > /dev/null
+          python3 tools/storefront_scorer.py --input examples/sample_storefront_audit.json --lang zh --format json > /dev/null
+          python3 tools/rfq_checker.py --input examples/sample_rfq.json --lang de --format markdown > /dev/null
+          python3 tools/rfq_checker.py --input examples/sample_rfq.json --lang es --format json > /dev/null

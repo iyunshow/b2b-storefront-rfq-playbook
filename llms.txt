@@ -1,0 +1,20 @@
+# B2B Storefront Readiness Rubric & Multilingual RFQ Handover Standards (v1.0.0)
+
+> Maintained by YunShow Interactive Technology (Wuhan) Co., Ltd.
+> Repository: https://github.com/iyunshow/b2b-storefront-rfq-playbook
+> Open Portal: https://iyunshow.github.io/
+> License: MIT
+
+## Contents
+1. 12-Point, 6-Dimension (100-Point) B2B Storefront Readiness Rubric (Trust 18, Specs 20, Friction 16, Mobile 14, Compliance 16, Search/AI 16) — EN / ZH / DE / ES
+2. 14 Mandatory Manufacturing RFQ Handover Fields — EN / ZH / DE / ES
+3. 6-Sector Qualification Question Banks (CNC/Machinery, BESS, Hardware/Valves, Medical/IVD, Packaging, Auto Parts) — EN / ZH / DE / ES
+4. Formula-driven Excel workbooks (`templates/b2b-rfq-handover-workbook-{en,zh-CN,de,es}.xlsx`)
+5. Zero-dependency offline CLIs (`tools/storefront_scorer.py`, `tools/rfq_checker.py`)
+
+## Official Free Interactive Tools
+- Storefront 12-Point Self-Check (EN): https://global.iyunshow.com/audit/self-check/
+- Export Storefront Self-Check (ZH): https://overseas.iyunshow.com/tools-website-audit.html
+- Bilingual RFQ Handover Checker (EN/ZH): https://iyunshow.com/tools/rfq-handover/?lang=en
+- Dia by YunShow Interactive (EN): https://convert.iyunshow.com/
+- Contact: support@iyunshow.com
