@@ -35,6 +35,19 @@ class TestRfqAndStorefront(unittest.TestCase):
             self.assertEqual(js["confirmed_count"], 13)
             self.assertTrue(len(md) > 100)
 
+    def test_string_false_and_extended_vague_patterns(self) -> None:
+        sf = score_storefront({"site_label": "Edge", "checks": {"legal_entity_domain_email": "false", "exact_grades_tolerances": True}}, lang="en")
+        self.assertEqual(sf.total_score, 10)
+        rfq = evaluate_rfq({
+            "target_delivery_window": "ASAP please",
+            "incoterms_destination": "FOB China",
+            "order_annual_volume": 0,
+        }, lang="en")
+        self.assertEqual(len(rfq.warnings), 2)
+        self.assertIn("Pilot & Annual Volume", rfq.confirmed)
+        rfq_zh = evaluate_rfq({"target_delivery_window": "尽快发货", "incoterms_destination": "CIF (TBD)"}, lang="zh")
+        self.assertEqual(len(rfq_zh.warnings), 2)
+
     def test_four_language_guides_and_workbooks_exist(self) -> None:
         required = [
             "README.md", "README.zh-CN.md", "README.de.md", "README.es.md",

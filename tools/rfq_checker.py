@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -34,8 +35,16 @@ FIELDS = [
     ("commercial_boundaries", False, {"en": "Tooling / Payment Expectations", "zh": "模具归属与商务边界", "de": "Werkzeug- & Zahlungsrahmen", "es": "Herramental y Condiciones"}),
 ]
 
-VAGUE_TIMELINE_TOKENS = {"asap", "urgent", "soon", "immediately", "尽快", "越快越好", "dringend", "urgente"}
-BARE_INCOTERM_TOKENS = {"fob", "cif", "exw", "fca", "ddp", "dap"}
+VAGUE_TIMELINE_RE = re.compile(
+    r"^(?:asap|urgent|soon|immediately|rush|dringend|sofort|urgente|inmediato|尽快|越快越好|加急)"
+    r"(?:[\s,!\-/:]*(?:please|delivery|shipment|needed|as\s+possible|发货|交货|出货|安排|bitte|lieferung|por\s+favor|entrega))*[\s!\.]*$",
+    re.I,
+)
+CONCRETE_DATE_RE = re.compile(r"\b(?:20\d{2}[-/.]\d{1,2}(?:[-/.]\d{1,2})?|Q[1-4]\s*20\d{2}|(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+\d{1,2}|\d{1,2}\s*(?:weeks?|days?|周|天|Wochen|Tage|semanas|días))\b", re.I)
+BARE_INCOTERM_RE = re.compile(
+    r"^(?:fob|cif|exw|fca|ddp|dap|cfr|cpt|cip)(?:[\s,\-/:]*(?:china|prc|port|tbd|to\s+be\s+confirmed|incoterms(?:\s*®?\s*2020)?|中国|待定|\(tbd\)))*$",
+    re.I,
+)
 
 LABELS = {
     "en": {
@@ -134,6 +143,18 @@ class RfqAssessment:
     warnings: list[str]
 
 
+def _format_value(raw: Any) -> str:
+    if raw is None:
+        return ""
+    if isinstance(raw, bool):
+        return "true" if raw else "false"
+    if isinstance(raw, (int, float)):
+        return str(raw)
+    if isinstance(raw, (list, dict)):
+        return json.dumps(raw, ensure_ascii=False)
+    return str(raw).strip()
+
+
 def evaluate_rfq(payload: dict[str, Any], lang: str = "en") -> RfqAssessment:
     confirmed: dict[str, str] = {}
     missing_critical: list[str] = []
@@ -142,7 +163,7 @@ def evaluate_rfq(payload: dict[str, Any], lang: str = "en") -> RfqAssessment:
     lbl = LABELS[lang]
 
     for key, is_critical, name_map in FIELDS:
-        val = str(payload.get(key, "") or "").strip()
+        val = _format_value(payload.get(key))
         label = name_map[lang]
         if val:
             confirmed[label] = val
@@ -151,12 +172,12 @@ def evaluate_rfq(payload: dict[str, Any], lang: str = "en") -> RfqAssessment:
         else:
             missing_optional.append(label)
 
-    delivery = str(payload.get("target_delivery_window", "") or "").strip().lower()
-    if delivery and delivery in VAGUE_TIMELINE_TOKENS:
+    delivery = _format_value(payload.get("target_delivery_window"))
+    if delivery and not CONCRETE_DATE_RE.search(delivery) and VAGUE_TIMELINE_RE.match(delivery):
         warnings.append(lbl["warn_vague_date"])
 
-    incoterm = str(payload.get("incoterms_destination", "") or "").strip().lower()
-    if incoterm and incoterm in BARE_INCOTERM_TOKENS:
+    incoterm = _format_value(payload.get("incoterms_destination"))
+    if incoterm and BARE_INCOTERM_RE.match(incoterm):
         warnings.append(lbl["warn_bare_incoterm"])
 
     total = len(FIELDS)

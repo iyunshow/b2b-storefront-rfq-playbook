@@ -59,6 +59,20 @@ class StorefrontReport:
     priority_dimensions: list[str]
 
 
+def _strict_bool(value: Any) -> bool:
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, (int, float)):
+        return value == 1
+    if isinstance(value, str):
+        norm = value.strip().lower()
+        if norm in {"true", "1", "yes", "y"}:
+            return True
+        if norm in {"false", "0", "no", "n", ""}:
+            return False
+    return False
+
+
 def score_storefront(payload: dict[str, Any], lang: str = "en") -> StorefrontReport:
     checks = payload.get("checks", {})
     dimensions: list[DimensionScore] = []
@@ -69,7 +83,7 @@ def score_storefront(payload: dict[str, Any], lang: str = "en") -> StorefrontRep
         earned = 0
         missing: list[str] = []
         for ck in check_keys:
-            if bool(checks.get(ck, False)):
+            if _strict_bool(checks.get(ck, False)):
                 earned += per_check
             else:
                 missing.append(ck)
